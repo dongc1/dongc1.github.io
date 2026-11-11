@@ -10,12 +10,19 @@
   <link rel="stylesheet" href="/site.css">
   <script src="/coursework.js" defer></script>
 <link rel="canonical" href="https://dongc1.github.io/coursework/">
+<script src="/navigation.js" defer></script>
 </head>
 <body class="coursework-page">
   <div class="site">
-    <header class="site-header">
+    <header class="site-header float-nav">
       <a class="wordmark" href="/#home" aria-label="Jiayi Zhu home">Jiayi.</a>
-      <nav class="navigation" aria-label="Main navigation"><a href="/#home"><span>Home</span></a><a href="/about/"><span>About</span></a><a href="/coursework/" aria-current="page"><span>Coursework</span></a><a href="/assets/Jiayi_Zhu_Resume.pdf" target="_blank" rel="noopener"><span>Résumé</span></a></nav>
+      <nav class="nav-controls" aria-label="Main navigation">
+        <details class="nav-explore"><summary class="nav-pill">Explore</summary>
+          <div class="nav-popover"><a href="/#home">Home</a><a href="/#work">Projects</a><a href="/about/">About</a><a href="/coursework/" class="compact-course" aria-current="page">Coursework</a></div>
+        </details>
+        <a class="nav-pill wide-course" href="/coursework/" aria-current="page">Coursework</a>
+        <a class="nav-pill nav-primary" href="/assets/Jiayi_Zhu_Resume.pdf" target="_blank" rel="noopener">Résumé<span class="out-arrow" aria-hidden="true">↗</span></a>
+      </nav>
     </header>
     <main>
       <header class="coursework-intro">

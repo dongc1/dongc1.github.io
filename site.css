@@ -27,6 +27,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 main { flex: 1; }
 .home-panel { text-align: center; padding: 88px 0 86px; }
+.home-page { isolation: isolate; overflow-x: clip; background: #f3f4f6; }
+.home-page .home-panel { position: relative; }
+/* Extend the portrait's studio light through the header; fade into the project band. */
+.home-page .home-panel::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  inset: -10rem calc(50% - 50vw) 0;
+  background:
+    linear-gradient(to bottom, transparent 78%, #f3f4f6 100%),
+    radial-gradient(ellipse 40% 56% at 50% 55%, #fff 12%, rgb(255 255 255 / 0) 100%),
+    radial-gradient(ellipse 68% 48% at 4% 77%, #e0e7eb 0%, rgb(224 231 235 / 0) 90%),
+    radial-gradient(ellipse 65% 50% at 100% 74%, #eae4df 0%, rgb(234 228 223 / 0) 88%),
+    #fff;
+}
 .portrait-frame { display: block; position: relative; width: 148px; height: 148px; margin: 0 auto; border-radius: 50%; user-select: none; -webkit-user-select: none; }
 .portrait { display: block; position: relative; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 5px 24px #303c3310; transition: transform .4s cubic-bezier(.2,.75,.25,1), box-shadow .4s; }
 .portrait-ripples { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .65s ease; }
@@ -129,6 +142,7 @@ main { flex: 1; }
 .source-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .media-credit { font-size: 10px; color: #777e79; margin-top: 21px; line-height: 1.6; }
 .media-credit a { text-decoration: underline; text-decoration-color: #cbd0cc; text-underline-offset: 3px; }
+
 #huffman-coding { scroll-margin-top: 35px; }
 .compression-preview { display: block; margin-top: 25px; padding: 25px 28px; border-radius: 19px; background: #f2f5f3; }
 .compression-example { display: flex; justify-content: space-between; gap: 20px; align-items: center; font-size: 12px; color: #718078; }
@@ -447,4 +461,40 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
   .navigation a > span { transform: none !important; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .project-card:hover, .project-group:hover, .project-card:hover .project-read-more span, .portrait-frame .portrait, .media-link:hover img, .case-entry:hover > img { transform: none !important; }
+}
+
+/* A quiet masthead aligned to the project grid. */
+.site:has(> .float-nav) { padding-top: 69px; }
+.site-header.float-nav {
+  position: fixed; z-index: 10; top: 0; left: 0; right: 0;
+  min-height: 69px; padding: env(safe-area-inset-top, 0px) max(40px, calc((100% - 1040px)/2)) 0;
+  gap: 16px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255,255,255,.98) 0%, rgba(255,255,255,.94) 65%, rgba(255,255,255,0));
+}
+.float-nav .wordmark { font-size: 24px; letter-spacing: -.055em; pointer-events: auto; }
+.nav-controls { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 30px); pointer-events: auto; }
+.nav-pill {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px;
+  color: #4d5651; font-size: 15px; line-height: 1; cursor: pointer; white-space: nowrap;
+}
+.nav-pill:hover, .nav-explore[open] summary, .nav-pill[aria-current] { color: #19221d; }
+.nav-controls a.nav-pill:hover { text-decoration: underline; text-underline-offset: 5px; }
+.nav-explore summary::after { content: ''; width: 5px; height: 5px; margin: -3px 1px 0 2px;
+  border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); transition: transform .18s; }
+.nav-explore[open] summary::after { transform: translate(0, 3px) rotate(225deg); }
+.nav-primary .out-arrow { font-size: .85em; color: #6c7771; }
+.nav-explore { position: relative; }
+.nav-explore summary { list-style: none; }
+.nav-explore summary::-webkit-details-marker { display: none; }
+.nav-popover { position: absolute; right: 0; top: 100%; width: 166px;
+  padding: 6px; background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px #1111, 0 12px 36px #161c231c; }
+.nav-popover a { display: block; padding: 9px 12px; border-radius: 10px; font-size: 14px; }
+.nav-popover a:hover, .nav-popover a:focus-visible { background: #f1f3f5; }
+.nav-popover a[aria-current] { font-weight: 700; }
+.nav-popover .compact-course { display: none; }
+#work, #profile { scroll-margin-top: 80px; }
+@media(max-width: 620px) {
+  .nav-controls .wide-course { display: none; }
+  .nav-popover .compact-course { display: block; }
+  .site-header.float-nav { padding-inline: 22px; }
 }

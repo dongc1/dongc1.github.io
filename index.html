@@ -11,16 +11,18 @@
   <link rel="stylesheet" href="/site.css">
   <script src="/site.js" defer></script>
 <link rel="canonical" href="https://dongc1.github.io/">
+<script src="/navigation.js" defer></script>
 </head>
-<body>
+<body class="home-page">
   <div class="site" id="home">
-    <header class="site-header">
+    <header class="site-header float-nav">
       <a class="wordmark" href="#home" aria-label="Jiayi Zhu home">Jiayi.</a>
-      <nav class="navigation" aria-label="Main navigation">
-        <a href="#home"><span>Home</span></a>
-        <a href="/about/"><span>About</span></a>
-        <a href="/coursework/"><span>Coursework</span></a>
-        <a href="/assets/Jiayi_Zhu_Resume.pdf" target="_blank" rel="noopener"><span>Résumé</span></a>
+      <nav class="nav-controls" aria-label="Main navigation">
+        <details class="nav-explore"><summary class="nav-pill">Explore</summary>
+          <div class="nav-popover"><a href="#home" aria-current="page">Home</a><a href="#work">Projects</a><a href="/about/">About</a><a href="/coursework/" class="compact-course">Coursework</a></div>
+        </details>
+        <a class="nav-pill wide-course" href="/coursework/">Coursework</a>
+        <a class="nav-pill nav-primary" href="/assets/Jiayi_Zhu_Resume.pdf" target="_blank" rel="noopener">Résumé<span class="out-arrow" aria-hidden="true">↗</span></a>
       </nav>
     </header>
     <main>
