@@ -1,4 +1,14 @@
 (() => {
+  function createYouTubePlayer(url, demoTitle) {
+    const frame = document.createElement('iframe');
+    frame.title = `${demoTitle} video player`;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(url.searchParams.get('v'))}?autoplay=1&rel=0`;
+    return frame;
+  }
+
   document.querySelectorAll('.project-card').forEach(card => {
     const details = card.querySelector('.project-details');
     details?.addEventListener('toggle', () => card.classList.toggle('is-expanded', details.open));
@@ -35,13 +45,7 @@
       player.querySelector('[data-demo-external]').href = selected.href;
       stage.replaceChildren();
       if (play && url.hostname === 'www.youtube.com') {
-        const frame = document.createElement('iframe');
-        frame.title = `${demoTitle} video player`;
-        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-        frame.allowFullscreen = true;
-        frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(url.searchParams.get('v'))}?autoplay=1&rel=0`;
-        stage.append(frame);
+        stage.append(createYouTubePlayer(url, demoTitle));
       } else {
         const poster = document.createElement('a');
         poster.className = 'demo-poster';
@@ -188,128 +192,50 @@
   const dialog = document.querySelector('.media-viewer');
   if (!dialog || typeof dialog.showModal !== 'function') return;
 
-  const galleries = {
-    hope: {
-      title: 'Humanoid table tennis',
-      items: [
-        {
-          type: 'image', src: '/assets/hope-cover-color.webp', landscape: true,
-          caption: 'A3 concept illustration · AI-assisted color and lighting based on the HOPE model render; not an experimental frame.',
-          alt: 'A3-inspired robot beside a blue table-tennis table on a warm ivory background',
-        },
-        {
-          type: 'video',
-          src: 'https://raw.githubusercontent.com/dongc1/HOPE/c2a627f26c957a079b5cc2586ab6cf49aae4a221/apps/a3_mujoco_serve/assets/validated/pr18_a3_serve_demo.mp4',
-          original: 'https://github.com/dongc1/HOPE/blob/c2a627f26c957a079b5cc2586ab6cf49aae4a221/apps/a3_mujoco_serve/assets/validated/pr18_a3_serve_demo.mp4',
-          poster: '/assets/hope-serve.jpg',
-          caption: 'Model-based A3 serving · MuJoCo · Video from GitHub. This is the separate IK serving application.',
-          alt: 'Agibot A3 performing a model-based serve in MuJoCo',
-        },
-      ],
-    },
-
-  };
-
+  const rallyLinks = Array.from(document.querySelectorAll('.hope-gallery .media-link'));
   const stage = dialog.querySelector('.viewer-stage');
   const title = dialog.querySelector('#viewer-title');
   const caption = dialog.querySelector('#viewer-caption');
   const source = dialog.querySelector('.viewer-source');
   const count = dialog.querySelector('.viewer-count');
-  const status = dialog.querySelector('.viewer-status');
   const closeButton = dialog.querySelector('.viewer-close');
   const previousButton = dialog.querySelector('.viewer-prev');
   const nextButton = dialog.querySelector('.viewer-next');
   const controls = dialog.querySelector('.viewer-controls');
-  let activeGallery;
   let activeIndex = 0;
   let opener;
   let scrollPosition = 0;
   let pointerDownOnBackdrop = false;
 
-  function clearMedia() {
-    const video = stage.querySelector('video');
-    if (video) {
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    }
-    stage.replaceChildren();
-  }
-
-  function setStatus(message = '') {
-    status.textContent = message;
-    status.hidden = !message;
-  }
-
-  function renderMedia({ play = false } = {}) {
-    clearMedia();
-    const item = activeGallery.items[activeIndex];
-    stage.classList.toggle('is-landscape', item.landscape === true);
-    controls.hidden = activeGallery.items.length < 2;
-    title.textContent = activeGallery.title;
-    caption.textContent = item.caption;
-    source.href = item.original || item.src;
-    count.textContent = `${activeIndex + 1} / ${activeGallery.items.length}`;
-    setStatus();
-
-    const media = document.createElement(item.type === 'video' ? 'video' : 'img');
-    const isCurrent = () => media.isConnected && dialog.open;
-    if (item.type === 'video') {
-      media.controls = true;
-      media.playsInline = true;
-      media.preload = 'none';
-      media.poster = item.poster;
-      media.setAttribute('aria-label', item.alt);
-      media.addEventListener('waiting', () => {
-        if (isCurrent()) setStatus('Loading video from GitHub…');
-      });
-      media.addEventListener('playing', () => {
-        if (isCurrent()) setStatus();
-      });
-      media.addEventListener('canplay', () => {
-        if (isCurrent()) setStatus();
-      });
-    } else {
-      media.alt = item.alt;
-      media.addEventListener('load', () => {
-        if (isCurrent()) setStatus();
-      });
-    }
-    media.addEventListener('error', () => {
-      if (isCurrent()) setStatus('This media could not load. You can still view the original using the link above.');
-    });
-    media.src = item.src;
-    stage.append(media);
-
-    // Video requests begin only after a visitor deliberately opens the demo.
-    if (item.type === 'video' && play) {
-      setStatus('Loading video from GitHub…');
-      media.play().catch(() => {
-        if (isCurrent() && !media.error) setStatus('Press play to start the video.');
-      });
-    }
+  function renderMedia() {
+    const link = rallyLinks[activeIndex];
+    const rallyTitle = link.closest('figure').querySelector('figcaption').textContent;
+    title.textContent = rallyTitle;
+    caption.textContent = link.dataset.caption;
+    source.href = link.href;
+    count.textContent = `${activeIndex + 1} / ${rallyLinks.length}`;
+    controls.hidden = rallyLinks.length < 2;
+    stage.replaceChildren(createYouTubePlayer(new URL(link.href), rallyTitle));
   }
 
   function changeMedia(step) {
-    if (activeGallery.items.length < 2) return;
-    activeIndex = (activeIndex + step + activeGallery.items.length) % activeGallery.items.length;
+    activeIndex = (activeIndex + step + rallyLinks.length) % rallyLinks.length;
     renderMedia();
   }
 
-  document.querySelectorAll('[data-gallery]').forEach(link => {
+  rallyLinks.forEach((link, index) => {
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', event => {
       // Preserve native open-in-new-tab and no-JavaScript fallback behavior.
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       opener = link;
-      activeGallery = galleries[link.dataset.gallery];
-      activeIndex = Number(link.dataset.mediaIndex);
+      activeIndex = index;
       scrollPosition = window.scrollY;
       document.body.style.top = `-${scrollPosition}px`;
       document.body.classList.add('viewer-open');
       dialog.showModal();
-      renderMedia({ play: activeGallery.items[activeIndex].type === 'video' });
+      renderMedia();
       closeButton.focus({ preventScroll: true });
     });
   });
@@ -328,8 +254,6 @@
         closeButton.focus();
       }
     }
-    // Leave video keyboard shortcuts to the native playback controls.
-    if (event.target.closest('video')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       changeMedia(event.key === 'ArrowLeft' ? -1 : 1);
@@ -345,8 +269,7 @@
     pointerDownOnBackdrop = false;
   });
   dialog.addEventListener('close', () => {
-    clearMedia();
-    setStatus();
+    stage.replaceChildren();
     document.body.classList.remove('viewer-open');
     document.body.style.top = '';
     window.scrollTo({ top: scrollPosition, behavior: 'instant' });

@@ -92,7 +92,7 @@ main { flex: 1; }
 .project-gallery figure > a { display: block; overflow: hidden; border-radius: 19px; background: #edf0f2; }
 .project-gallery picture { display: block; }
 .project-gallery img { width: 100%; height: auto; display: block; }
-.media-link { position: relative; cursor: zoom-in; }
+.media-link { position: relative; cursor: pointer; }
 .media-link img { transition: transform .35s ease; }
 .media-hint { position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border-radius: 20px; background: #242b26c9; color: #fff; font-size: 11px; line-height: 1; pointer-events: none; backdrop-filter: blur(8px); transition: background .2s; }
 .media-hint svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -102,16 +102,14 @@ main { flex: 1; }
 .robotics-gallery img { height: 330px; object-fit: cover; }
 .robotics-gallery figure:first-child img { object-position: center 44%; }
 .robotics-gallery figure:nth-child(2) img { object-position: center 46%; }
-.hope-gallery { grid-template-columns: 1fr; }
-.hope-gallery img { aspect-ratio: 9 / 4; object-fit: cover; }
-.learn-evolve-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.learn-evolve-gallery img { aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
+.hope-gallery, .learn-evolve-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hope-gallery img, .learn-evolve-gallery img { aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
 .learn-demo-link { position: relative; }
-.learn-demo-link .media-hint svg { fill: currentColor; stroke: none; }
+.media-link .media-hint svg, .learn-demo-link .media-hint svg { fill: currentColor; stroke: none; }
 .learn-demo-link:hover .media-hint { background: #242b26ed; }
 .learn-evolve-details { grid-template-columns: 1fr; }
 #learn-evolve { scroll-margin-top: 35px; }
-@media (max-width: 620px) { .learn-evolve-gallery { grid-template-columns: 1fr; gap: 20px; } }
+@media (max-width: 620px) { .hope-gallery, .learn-evolve-gallery { grid-template-columns: 1fr; gap: 20px; } }
 .drone-gallery { grid-template-columns: 1fr 1fr; }
 .drone-gallery img { height: 300px; object-fit: cover; }
 .drone-gallery figure:first-child img { object-position: 52% 68%; }
@@ -348,8 +346,7 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .icon-button:hover { background: #e4e9e5; }
 .icon-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .viewer-stage { display: flex; align-items: center; justify-content: center; height: min(62svh, 640px); min-height: 180px; border-radius: 16px; background: #f3f5f3; overflow: hidden; }
-.viewer-stage img, .viewer-stage video { display: block; width: 100%; height: 100%; object-fit: contain; }
-.viewer-stage video { background: #111612; }
+.viewer-stage iframe { display: block; width: 100%; height: 100%; border: 0; }
 .viewer-bottom { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 18px 12px 4px; }
 .viewer-description { min-width: 0; }
 #viewer-caption { font-size: 13px; line-height: 1.6; color: #59655c; }
@@ -357,7 +354,6 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .viewer-source:hover { text-decoration: underline; text-underline-offset: 3px; }
 .viewer-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .viewer-count { font-size: 12px; color: #6b766e; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.viewer-status { font-size: 12px; line-height: 1.6; color: #68736b; margin: 12px 12px 2px; }
 @media (max-width: 620px) {
   .site { width: calc(100% - 44px); }
   .site-header { padding-top: 25px; }
@@ -380,7 +376,6 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
   .robotics-gallery { grid-template-columns: 1fr 1fr; gap: 10px; }
   .project-gallery figure > a { border-radius: 13px; }
   .robotics-gallery img { height: 183px; }
-  .hope-gallery img { height: 220px; aspect-ratio: auto; object-position: 58% center; }
   .drone-gallery { gap: 10px; }
   .drone-gallery img { height: 158px; }
   .mapping-gallery img { aspect-ratio: 512 / 291; }
@@ -437,13 +432,11 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
   .viewer-shell { padding: 12px; }
   .viewer-header { padding: 0 0 12px 6px; gap: 8px; }
   .viewer-header h2 { font-size: 16px; }
-  .viewer-stage { height: 52svh; border-radius: 14px; }
-  .viewer-stage.is-landscape { height: auto; min-height: 0; aspect-ratio: 16 / 10; }
+  .viewer-stage { height: auto; min-height: 0; aspect-ratio: 16 / 9; border-radius: 14px; }
   .viewer-bottom { flex-wrap: wrap; gap: 15px; padding: 16px 6px 4px; }
   .viewer-description { width: 100%; }
   #viewer-caption { font-size: 12px; }
   .viewer-controls { justify-content: center; width: 100%; }
-  .viewer-status { margin: 10px 6px 2px; font-size: 11px; }
 }
 @media (max-width: 380px) {
   .navigation { gap: 12px; }
