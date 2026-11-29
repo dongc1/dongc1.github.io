@@ -297,28 +297,32 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .drone-carousel-heading h2 { font-size: 28px; line-height: 1.3; letter-spacing: -.7px; }
 .drone-browse { display: flex; align-items: baseline; gap: 12px; color: #637167; font-size: 12px; white-space: nowrap; }
 .drone-browse .touch-gesture { display: none; }
-.drone-video-count { font-variant-numeric: tabular-nums; }
+.drone-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(12px, 3vw, 28px); }
+.drone-column { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 10px; min-width: 0; }
+.drone-column-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #dce4df; }
+.drone-column-heading h3 { margin: 0; color: #34453b; font-size: 20px; line-height: 1.3; }
+.drone-column-heading a > span { color: #75857a; font-size: .68em; }
+.drone-video-count { flex: none; color: #657369; font-size: 12px; font-variant-numeric: tabular-nums; }
 @media (pointer: coarse) {
   .drone-browse .mouse-gesture { display: none; }
   .drone-browse .touch-gesture { display: inline; }
 }
 .drone-video-track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-block: 3px; }
 .drone-video-track:focus-visible { outline: 2px solid #657968; outline-offset: 3px; }
-.drone-video-track > figure { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); align-items: center; gap: clamp(16px, 3vw, 36px); margin: 0; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.drone-video-track > figure { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 9px; margin: 0; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .drone-video-track .media-link { overflow: hidden; background: #eef2ef; }
 .drone-video-track img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .drone-video-track .media-hint { left: 9px; bottom: 9px; }
 .drone-video-track figcaption { min-width: 0; }
-.clip-project { color: #596e60; font-size: 12px; font-weight: 700; }
 .clip-project:hover, .clip-heading a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .clip-heading { display: flex; align-items: center; gap: 9px; margin: 5px 0; }
-.clip-heading > a { color: #303a33; font-size: clamp(20px, 2vw, 25px); font-weight: 700; line-height: 1.2; letter-spacing: -.5px; }
+.clip-heading > a { color: #303a33; font-size: clamp(16px, 1.65vw, 19px); font-weight: 700; line-height: 1.2; letter-spacing: -.5px; }
 .clip-heading a > [aria-hidden] { font-size: 13px; color: #7a877d; }
 .drone-video-track figcaption p { max-width: 45ch; margin: 0; color: #617066; font-size: 14px; line-height: 1.55; }
 .drone-video-track .inline-video-close { display: none; }
 .drone-video-track .inline-video:has(> iframe) .inline-video-close { display: block; }
 #drone-projects > .has-project-viewer { display: none; }
-.drone-carousel-heading:has(.drone-browse:not([hidden])) + .drone-video-track { scrollbar-width: none; }
+.drone-column:has(.drone-video-count:not([hidden])) .drone-video-track { scrollbar-width: none; }
 .drone-video-track.is-dragging { scroll-snap-type: none; }
 @media (pointer: fine) {
   .drone-video-track, .drone-video-track .media-link { cursor: grab; user-select: none; }
@@ -328,9 +332,15 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
   .drone-carousel-heading { margin-bottom: 12px; }
   .drone-carousel-heading h2 { font-size: 23px; letter-spacing: -.5px; }
   .drone-browse { gap: 6px; font-size: 11px; }
-  .drone-video-track > figure { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; }
-  .drone-video-track .media-link, .drone-video-track iframe { max-height: 220px; }
-  .drone-video-track figcaption p { font-size: 13px; }
+  .drone-column-heading { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .drone-column-heading h3 { font-size: clamp(14px, 3.7vw, 17px); }
+  .drone-video-count { font-size: 10px; }
+  .drone-column { row-gap: 5px; }
+  .drone-video-track > figure { gap: 5px; }
+  .drone-video-track .media-hint { left: 5px; bottom: 5px; padding: 4px 6px; gap: 2px; }
+  .clip-heading { gap: 3px; }
+  .clip-heading > a { font-size: 14px; }
+  .drone-video-track figcaption p { font-size: 12px; }
 }
 .drone-case { grid-template-columns: 1fr; }
 .is-case-study { width: min(860px, calc(100% - 56px)); }

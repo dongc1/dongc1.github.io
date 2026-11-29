@@ -33,11 +33,9 @@
     figure.querySelector('.inline-video-close').addEventListener('click', () => closeInlineVideo(true));
   });
 
-  const track = document.querySelector('.drone-video-track');
-  if (track) {
+  document.querySelectorAll('.drone-video-track').forEach(track => {
     const slides = Array.from(track.children);
-    const browseHint = document.querySelector('.drone-browse');
-    const counter = browseHint.querySelector('.drone-video-count');
+    const counter = track.closest('.drone-column').querySelector('.drone-video-count');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let index = 0;
     let drag = null;
@@ -68,7 +66,8 @@
 
     selectSlide(0);
     followHash();
-    browseHint.hidden = false;
+    counter.hidden = false;
+    track.closest('#drone-projects').querySelector('.drone-browse').hidden = false;
     window.addEventListener('hashchange', followHash);
     track.addEventListener('keydown', event => {
       const destinations = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: slides.length - 1 };
@@ -126,7 +125,7 @@
       event.preventDefault();
       event.stopImmediatePropagation();
     }, true);
-  }
+  });
 
   document.querySelectorAll('.project-card').forEach(card => {
     const details = card.querySelector('.project-details');
