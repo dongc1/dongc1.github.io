@@ -9,6 +9,30 @@
     return frame;
   }
 
+  let playingRally;
+
+  function closeRally(returnFocus = false) {
+    if (!playingRally) return;
+    const { frame, poster } = playingRally;
+    frame.replaceWith(poster);
+    playingRally = null;
+    if (returnFocus) poster.focus({ preventScroll: true });
+  }
+
+  document.querySelectorAll('.hope-gallery figure').forEach(figure => {
+    const poster = figure.querySelector('.media-link');
+    poster.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      closeRally();
+      const frame = createYouTubePlayer(new URL(poster.href), figure.querySelector('.rally-title').textContent);
+      poster.replaceWith(frame);
+      playingRally = { frame, poster };
+      frame.focus({ preventScroll: true });
+    });
+    figure.querySelector('.rally-close').addEventListener('click', () => closeRally(true));
+  });
+
   document.querySelectorAll('.project-card').forEach(card => {
     const details = card.querySelector('.project-details');
     details?.addEventListener('toggle', () => card.classList.toggle('is-expanded', details.open));
@@ -74,17 +98,70 @@
       });
     }
 
+    function addTopicTabs(panels) {
+      const list = document.createElement('div');
+      list.className = 'project-topic-tabs';
+      list.setAttribute('role', 'tablist');
+      list.setAttribute('aria-label', 'Project topics');
+
+      function select(index, focus) {
+        panels.forEach((panel, i) => {
+          const active = i === index;
+          const tab = list.children[i];
+          panel.hidden = !active;
+          tab.tabIndex = active ? 0 : -1;
+          tab.setAttribute('aria-selected', String(active));
+        });
+        if (focus) {
+          const tab = list.children[index];
+          tab.focus({ preventScroll: true });
+          tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      }
+
+      panels.forEach((panel, index) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.id = 'topic-tab-' + index;
+        panel.id = 'topic-panel-' + index;
+        tab.textContent = panel.dataset.topic;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', panel.id);
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tab.id);
+        panel.tabIndex = 0;
+        tab.addEventListener('click', () => select(index, true));
+        tab.addEventListener('keydown', event => {
+          const destinations = {
+            ArrowRight: (index + 1) % panels.length,
+            ArrowLeft: (index + panels.length - 1) % panels.length,
+            Home: 0,
+            End: panels.length - 1,
+          };
+          if (!(event.key in destinations)) return;
+          event.preventDefault();
+          select(destinations[event.key], true);
+        });
+        list.append(tab);
+      });
+      projectSections.prepend(list);
+      select(0, false);
+    }
+
     function openProject(card, button) {
+      closeRally();
       projectOpener = button;
       const isCase = card.classList.contains('project-case');
       projectDialog.classList.toggle('is-case-study', isCase);
-      projectIntro.hidden = false;
       projectMeta.hidden = false;
       projectTitle.textContent = card.dataset.projectTitle || card.querySelector('h2').textContent;
       projectIntro.textContent = card.querySelector('.project-description').textContent;
       projectMeta.textContent = card.querySelector('.project-byline > span:last-child').textContent;
       projectSections.replaceChildren(...Array.from(card.querySelectorAll('.details-body > div'), section => section.cloneNode(true)));
       projectSections.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+      const topicPanels = projectSections.querySelectorAll(':scope > [data-topic]');
+      projectIntro.hidden = topicPanels.length > 0;
+      if (topicPanels.length) addTopicTabs(topicPanels);
       projectTopics.replaceChildren(card.querySelector('.project-topics').cloneNode(true));
       const cardSource = card.querySelector('.source-link');
       projectSource.href = cardSource.href;
@@ -189,90 +266,4 @@
     });
   }
 
-  const dialog = document.querySelector('.media-viewer');
-  if (!dialog || typeof dialog.showModal !== 'function') return;
-
-  const rallyLinks = Array.from(document.querySelectorAll('.hope-gallery .media-link'));
-  const stage = dialog.querySelector('.viewer-stage');
-  const title = dialog.querySelector('#viewer-title');
-  const caption = dialog.querySelector('#viewer-caption');
-  const source = dialog.querySelector('.viewer-source');
-  const count = dialog.querySelector('.viewer-count');
-  const closeButton = dialog.querySelector('.viewer-close');
-  const previousButton = dialog.querySelector('.viewer-prev');
-  const nextButton = dialog.querySelector('.viewer-next');
-  const controls = dialog.querySelector('.viewer-controls');
-  let activeIndex = 0;
-  let opener;
-  let scrollPosition = 0;
-  let pointerDownOnBackdrop = false;
-
-  function renderMedia() {
-    const link = rallyLinks[activeIndex];
-    const rallyTitle = link.closest('figure').querySelector('figcaption').textContent;
-    title.textContent = rallyTitle;
-    caption.textContent = link.dataset.caption;
-    source.href = link.href;
-    count.textContent = `${activeIndex + 1} / ${rallyLinks.length}`;
-    controls.hidden = rallyLinks.length < 2;
-    stage.replaceChildren(createYouTubePlayer(new URL(link.href), rallyTitle));
-  }
-
-  function changeMedia(step) {
-    activeIndex = (activeIndex + step + rallyLinks.length) % rallyLinks.length;
-    renderMedia();
-  }
-
-  rallyLinks.forEach((link, index) => {
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.addEventListener('click', event => {
-      // Preserve native open-in-new-tab and no-JavaScript fallback behavior.
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      opener = link;
-      activeIndex = index;
-      scrollPosition = window.scrollY;
-      document.body.style.top = `-${scrollPosition}px`;
-      document.body.classList.add('viewer-open');
-      dialog.showModal();
-      renderMedia();
-      closeButton.focus({ preventScroll: true });
-    });
-  });
-
-  closeButton.addEventListener('click', () => dialog.close());
-  previousButton.addEventListener('click', () => changeMedia(-1));
-  nextButton.addEventListener('click', () => changeMedia(1));
-  dialog.addEventListener('keydown', event => {
-    if (event.key === 'Tab') {
-      const lastControl = controls.hidden ? source : nextButton;
-      if (event.shiftKey && event.target === closeButton) {
-        event.preventDefault();
-        lastControl.focus();
-      } else if (!event.shiftKey && event.target === lastControl) {
-        event.preventDefault();
-        closeButton.focus();
-      }
-    }
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      changeMedia(event.key === 'ArrowLeft' ? -1 : 1);
-    }
-  });
-  function isBackdrop(event) {
-    const bounds = dialog.getBoundingClientRect();
-    return event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
-  }
-  dialog.addEventListener('pointerdown', event => { pointerDownOnBackdrop = isBackdrop(event); });
-  dialog.addEventListener('click', event => {
-    if (pointerDownOnBackdrop && isBackdrop(event)) dialog.close();
-    pointerDownOnBackdrop = false;
-  });
-  dialog.addEventListener('close', () => {
-    stage.replaceChildren();
-    document.body.classList.remove('viewer-open');
-    document.body.style.top = '';
-    window.scrollTo({ top: scrollPosition, behavior: 'instant' });
-    opener?.focus({ preventScroll: true });
-  });
 })();
