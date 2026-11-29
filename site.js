@@ -33,6 +33,101 @@
     figure.querySelector('.inline-video-close').addEventListener('click', () => closeInlineVideo(true));
   });
 
+  const track = document.querySelector('.drone-video-track');
+  if (track) {
+    const slides = Array.from(track.children);
+    const browseHint = document.querySelector('.drone-browse');
+    const counter = browseHint.querySelector('.drone-video-count');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0;
+    let drag = null;
+    let settleTimer;
+    let suppressClick = false;
+
+    function selectSlide(next) {
+      if (slides[index] !== slides[next] && slides[index].contains(document.activeElement)) {
+        track.focus({ preventScroll: true });
+      }
+      if (playingInlineVideo && track.contains(playingInlineVideo.frame) && !slides[next].contains(playingInlineVideo.frame)) {
+        closeInlineVideo();
+      }
+      index = next;
+      slides.forEach((slide, i) => { slide.inert = i !== index; });
+      counter.textContent = (index + 1) + ' / ' + slides.length;
+    }
+
+    function showSlide(next, animate = true) {
+      selectSlide(Math.max(0, Math.min(next, slides.length - 1)));
+      track.scrollTo({ left: slides[index].offsetLeft, behavior: animate && !reducedMotion.matches ? 'smooth' : 'instant' });
+    }
+
+    function followHash() {
+      const target = slides.findIndex(slide => '#' + slide.id === location.hash);
+      if (target >= 0) showSlide(target, false);
+    }
+
+    selectSlide(0);
+    followHash();
+    browseHint.hidden = false;
+    window.addEventListener('hashchange', followHash);
+    track.addEventListener('keydown', event => {
+      const destinations = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: slides.length - 1 };
+      if (!Object.hasOwn(destinations, event.key) || event.altKey || event.metaKey || event.ctrlKey) return;
+      event.preventDefault();
+      showSlide(destinations[event.key]);
+    });
+
+    // Native touch and trackpad scrolling settle at the nearest snap point.
+    track.addEventListener('scroll', () => {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        if (drag) return;
+        const nearest = slides.reduce((best, slide, i) =>
+          Math.abs(slide.offsetLeft - track.scrollLeft) < Math.abs(slides[best].offsetLeft - track.scrollLeft) ? i : best, 0);
+        if (nearest !== index) selectSlide(nearest);
+      }, 100);
+    }, { passive: true });
+
+    // Capture only after horizontal movement so a click still plays the cover.
+    track.addEventListener('dragstart', event => event.preventDefault());
+    track.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse' || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.target.closest('button')) return;
+      drag = { id: event.pointerId, x: event.clientX, left: track.scrollLeft, moved: false };
+    });
+    track.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId || !event.buttons) return;
+      const delta = event.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(delta) < 6) return;
+        drag.moved = true;
+        track.classList.add('is-dragging');
+        track.setPointerCapture(event.pointerId);
+      }
+      track.scrollLeft = drag.left - delta;
+    });
+
+    function finishDrag(event) {
+      if (drag?.id !== event.pointerId) return;
+      const { moved, x } = drag;
+      drag = null;
+      if (!moved) return;
+      const delta = x - event.clientX;
+      const step = event.type === 'pointerup' && Math.abs(delta) > Math.min(65, track.clientWidth * 0.15) ? Math.sign(delta) : 0;
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 0);
+      track.classList.remove('is-dragging');
+      showSlide(index + step);
+    }
+    track.addEventListener('pointerup', finishDrag);
+    track.addEventListener('pointercancel', finishDrag);
+    track.addEventListener('lostpointercapture', finishDrag);
+    track.addEventListener('click', event => {
+      if (!suppressClick) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+  }
+
   document.querySelectorAll('.project-card').forEach(card => {
     const details = card.querySelector('.project-details');
     details?.addEventListener('toggle', () => card.classList.toggle('is-expanded', details.open));
@@ -185,7 +280,8 @@
       if (card.classList.contains('project-case')) {
         card.classList.add('has-project-viewer');
         const titleLink = card.querySelector('.project-title-link');
-        card.querySelectorAll('[data-project-open]').forEach(link => {
+        const openers = [...card.querySelectorAll('[data-project-open]'), ...document.querySelectorAll('[data-project-target="' + card.id + '"]')];
+        openers.forEach(link => {
           link.setAttribute('aria-haspopup', 'dialog');
           link.setAttribute('aria-controls', 'project-viewer');
           link.addEventListener('click', event => {

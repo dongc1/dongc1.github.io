@@ -8,8 +8,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/nunito-regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="/assets/nunito-bold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/site.css?v=20979c39">
-  <script src="/site.js?v=01116bd7" defer></script>
+  <link rel="stylesheet" href="/site.css?v=8a6cd492">
+  <script src="/site.js?v=49d1eefe" defer></script>
 <link rel="canonical" href="https://dongc1.github.io/">
 <script src="/navigation.js" defer></script>
 </head>
@@ -148,25 +148,59 @@
           </details>
         </article>
         <section class="project-group" id="drone-projects" aria-labelledby="drone-research-title">
-          <h2 id="drone-research-title">Drone research</h2>
-          <div class="project-pair">
-          <article class="project-card project-case" id="drone-tracking" data-project-title="Drone Tracking">
+          <div class="drone-carousel-heading">
+            <h2 id="drone-research-title">Drone research</h2>
+            <p class="drone-browse" hidden>
+              <span class="mouse-gesture">Drag to browse</span><span class="touch-gesture">Swipe to browse</span>
+              <span class="drone-video-count" aria-live="polite" aria-atomic="true"></span>
+            </p>
+          </div>
+          <div class="drone-video-track" id="drone-video-track" role="region" aria-roledescription="carousel" aria-label="Drone research videos" aria-keyshortcuts="ArrowLeft ArrowRight Home End" tabindex="0">
+            <figure class="inline-video" id="drone-tracking">
+              <a class="media-link" href="https://www.youtube.com/watch?v=G2pCyJFHyck" target="_blank" rel="noopener" aria-label="Play Target tracking">
+                <img src="/assets/drone-target-tracking.webp" alt="A quadrotor hovering near a wall-mounted ArUco marker in the lab" width="640" height="360" loading="lazy">
+                <span class="media-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg>0:19</span>
+              </a>
+              <figcaption>
+                <a class="clip-project" data-project-target="drone-tracking-project" href="#drone-flight-details">Drone Tracking <span aria-hidden="true">↗</span></a>
+                <div class="clip-heading">
+                  <a href="https://www.youtube.com/watch?v=G2pCyJFHyck" target="_blank" rel="noopener" aria-label="Target tracking on YouTube"><span class="inline-video-title">Target tracking</span> <span aria-hidden="true">↗</span></a>
+                  <button class="inline-video-close" type="button" aria-label="Close Target tracking">×</button>
+                </div>
+                <p>An onboard camera tracks an ArUco marker to guide the quadrotor in flight.</p>
+              </figcaption>
+            </figure>
+            <figure class="inline-video" id="drone-racing">
+              <a class="media-link" href="https://www.youtube.com/watch?v=NW9j0iA1j04" target="_blank" rel="noopener" aria-label="Play Gate-based visual localization">
+                <img src="/assets/drone-racing-localization.webp" alt="Detected gates and their projected positions overlaid on a simulated camera view" width="640" height="360" loading="lazy">
+                <span class="media-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg>0:36</span>
+              </a>
+              <figcaption>
+                <a class="clip-project" data-project-target="drone-racing-project" href="#drone-simulation-details">Autonomous Drone Racing <span aria-hidden="true">↗</span></a>
+                <div class="clip-heading">
+                  <a href="https://www.youtube.com/watch?v=NW9j0iA1j04" target="_blank" rel="noopener" aria-label="Gate-based visual localization on YouTube"><span class="inline-video-title">Gate-based visual localization</span> <span aria-hidden="true">↗</span></a>
+                  <button class="inline-video-close" type="button" aria-label="Close Gate-based visual localization">×</button>
+                </div>
+                <p>The drone estimates its pose by matching visible gates to a map of the course.</p>
+              </figcaption>
+            </figure>
+            <figure class="inline-video" id="drone-racing-policy">
+              <a class="media-link" href="https://www.youtube.com/watch?v=5pAsvn5sCaI" target="_blank" rel="noopener" aria-label="Play Racing policy">
+                <img src="/assets/drone-racing-5pAsvn5sCaI.jpg" alt="A yellow flight path winds between racing gates in simulation" width="640" height="360" loading="lazy">
+                <span class="media-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg>0:14</span>
+              </a>
+              <figcaption>
+                <a class="clip-project" data-project-target="drone-racing-project" href="#drone-simulation-details">Autonomous Drone Racing <span aria-hidden="true">↗</span></a>
+                <div class="clip-heading">
+                  <a href="https://www.youtube.com/watch?v=5pAsvn5sCaI" target="_blank" rel="noopener" aria-label="Racing policy on YouTube"><span class="inline-video-title">Racing policy</span> <span aria-hidden="true">↗</span></a>
+                  <button class="inline-video-close" type="button" aria-label="Close Racing policy">×</button>
+                </div>
+                <p>A PPO policy flies through the simulated gates. The yellow trail traces its path.</p>
+              </figcaption>
+            </figure>
+          </div>
+          <article class="project-card project-case" id="drone-tracking-project" data-project-title="Drone Tracking">
             <header class="project-heading"><h3><a class="project-title-link" href="#drone-flight-details" data-project-open>Drone Tracking<span aria-hidden="true">↗</span></a></h3><div class="project-byline"><span>ROS 2 · ArUco · PD control</span></div></header>
-            <div class="project-gallery drone-demos">
-              <figure class="inline-video">
-                <a class="media-link" href="https://www.youtube.com/watch?v=G2pCyJFHyck" target="_blank" rel="noopener" aria-label="Play Target tracking">
-                  <img src="/assets/drone-target-tracking.webp" alt="A quadrotor hovering near a wall-mounted ArUco marker in the lab" width="640" height="360" loading="lazy">
-                  <span class="media-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg>0:19</span>
-                </a>
-                <figcaption>
-                  <div class="clip-heading">
-                    <a href="https://www.youtube.com/watch?v=G2pCyJFHyck" target="_blank" rel="noopener" aria-label="Target tracking on YouTube"><span class="inline-video-title">Target tracking</span> <span aria-hidden="true">↗</span></a>
-                    <button class="inline-video-close" type="button" aria-label="Close Target tracking">×</button>
-                  </div>
-                  <p>An onboard camera tracks an ArUco marker to guide the quadrotor in flight.</p>
-                </figcaption>
-              </figure>
-            </div>
             <p class="project-description" hidden>Visual target tracking on a real UAV, connecting camera perception to onboard control.</p>
             <details class="project-details">
               <summary aria-label="More about Drone Tracking"><span class="project-topics"><span>ROS 2 / ArUco</span><span>PD control</span><span>Jetson / Betaflight</span></span><span class="details-label">Project details</span></summary>
@@ -184,36 +218,8 @@
               </div>
             </details>
           </article>
-          <article class="project-card project-case" id="drone-racing" data-project-title="Autonomous Drone Racing">
+          <article class="project-card project-case" id="drone-racing-project" data-project-title="Autonomous Drone Racing">
             <header class="project-heading"><h3><a class="project-title-link" href="#drone-simulation-details" data-project-open>Autonomous Drone Racing<span aria-hidden="true">↗</span></a></h3><div class="project-byline"><span>Isaac Lab · PPO · Visual localization</span></div></header>
-            <div class="project-gallery drone-demos">
-              <figure class="inline-video">
-                <a class="media-link" href="https://www.youtube.com/watch?v=NW9j0iA1j04" target="_blank" rel="noopener" aria-label="Play Gate-based visual localization">
-                  <img src="/assets/drone-racing-localization.webp" alt="Detected gates and their projected positions overlaid on a simulated camera view" width="640" height="360" loading="lazy">
-                  <span class="media-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg>0:36</span>
-                </a>
-                <figcaption>
-                  <div class="clip-heading">
-                    <a href="https://www.youtube.com/watch?v=NW9j0iA1j04" target="_blank" rel="noopener" aria-label="Gate-based visual localization on YouTube"><span class="inline-video-title">Gate-based visual localization</span> <span aria-hidden="true">↗</span></a>
-                    <button class="inline-video-close" type="button" aria-label="Close Gate-based visual localization">×</button>
-                  </div>
-                  <p>The drone estimates its pose by matching visible gates to a map of the course.</p>
-                </figcaption>
-              </figure>
-              <figure class="inline-video">
-                <a class="media-link" href="https://www.youtube.com/watch?v=5pAsvn5sCaI" target="_blank" rel="noopener" aria-label="Play Racing policy">
-                  <img src="/assets/drone-racing-5pAsvn5sCaI.jpg" alt="A yellow flight path winds between racing gates in simulation" width="640" height="360" loading="lazy">
-                  <span class="media-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg>0:14</span>
-                </a>
-                <figcaption>
-                  <div class="clip-heading">
-                    <a href="https://www.youtube.com/watch?v=5pAsvn5sCaI" target="_blank" rel="noopener" aria-label="Racing policy on YouTube"><span class="inline-video-title">Racing policy</span> <span aria-hidden="true">↗</span></a>
-                    <button class="inline-video-close" type="button" aria-label="Close Racing policy">×</button>
-                  </div>
-                  <p>A PPO policy flies through the simulated gates. The yellow trail traces its path.</p>
-                </figcaption>
-              </figure>
-            </div>
             <p class="project-description" hidden>I train racing policies in Isaac Lab and use gates as visual landmarks to estimate the drone’s position and orientation on the course.</p>
             <details class="project-details">
               <summary aria-label="More about Autonomous Drone Racing"><span class="project-topics"><span>PD / MPC</span><span>Isaac Lab / PPO</span><span>Learned dynamics</span></span><span class="details-label">Project details</span></summary>
@@ -246,7 +252,6 @@
               </div>
             </details>
           </article>
-          </div>
         </section>
         <article class="project-card project-case huffman-project" id="huffman-coding" data-project-title="Huffman coding">
           <header class="project-heading"><h2><a class="project-title-link" href="#huffman-details" data-project-open>Huffman coding<span aria-hidden="true">↗</span></a></h2><div class="project-byline"><a href="https://github.com/dongc1/huffman-coding" target="_blank" rel="noopener">Source on GitHub <span aria-hidden="true">↗</span></a><span>Text compression · C++14</span></div></header>
