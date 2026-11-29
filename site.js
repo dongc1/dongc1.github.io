@@ -9,28 +9,28 @@
     return frame;
   }
 
-  let playingRally;
+  let playingInlineVideo;
 
-  function closeRally(returnFocus = false) {
-    if (!playingRally) return;
-    const { frame, poster } = playingRally;
+  function closeInlineVideo(returnFocus = false) {
+    if (!playingInlineVideo) return;
+    const { frame, poster } = playingInlineVideo;
     frame.replaceWith(poster);
-    playingRally = null;
+    playingInlineVideo = null;
     if (returnFocus) poster.focus({ preventScroll: true });
   }
 
-  document.querySelectorAll('.hope-gallery figure').forEach(figure => {
+  document.querySelectorAll('figure.inline-video').forEach(figure => {
     const poster = figure.querySelector('.media-link');
     poster.addEventListener('click', event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      closeRally();
-      const frame = createYouTubePlayer(new URL(poster.href), figure.querySelector('.rally-title').textContent);
+      closeInlineVideo();
+      const frame = createYouTubePlayer(new URL(poster.href), figure.querySelector('.inline-video-title').textContent);
       poster.replaceWith(frame);
-      playingRally = { frame, poster };
+      playingInlineVideo = { frame, poster };
       frame.focus({ preventScroll: true });
     });
-    figure.querySelector('.rally-close').addEventListener('click', () => closeRally(true));
+    figure.querySelector('.inline-video-close').addEventListener('click', () => closeInlineVideo(true));
   });
 
   document.querySelectorAll('.project-card').forEach(card => {
@@ -149,7 +149,7 @@
     }
 
     function openProject(card, button) {
-      closeRally();
+      closeInlineVideo();
       projectOpener = button;
       const isCase = card.classList.contains('project-case');
       projectDialog.classList.toggle('is-case-study', isCase);
