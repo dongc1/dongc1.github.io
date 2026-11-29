@@ -29,6 +29,9 @@
         else link.removeAttribute('aria-current');
       });
       player.querySelector('[data-demo-title]').textContent = demoTitle;
+      player.querySelectorAll('[data-demo-note]').forEach(note => {
+        note.hidden = Number(note.dataset.demoNote) !== index;
+      });
       player.querySelector('[data-demo-external]').href = selected.href;
       stage.replaceChildren();
       if (play && url.hostname === 'www.youtube.com') {
