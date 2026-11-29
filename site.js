@@ -290,7 +290,7 @@
           });
         });
         card.addEventListener('click', event => {
-          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.target.closest('a, button, summary, input, textarea, select, video') || window.getSelection()?.toString().trim()) return;
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.target.closest('a, button, summary, input, textarea, select, video, figcaption') || window.getSelection()?.toString().trim()) return;
           openProject(card, titleLink);
         });
         return;
@@ -316,7 +316,7 @@
       // Nested links retain their own action, and dragging to select text must
       // never open the project. The visible button is the keyboard equivalent.
       card.addEventListener('click', event => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.target.closest('a, button, summary, input, textarea, select, video') || window.getSelection()?.toString().trim()) return;
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.target.closest('a, button, summary, input, textarea, select, video, figcaption') || window.getSelection()?.toString().trim()) return;
         openProject(card, button);
       });
     });
