@@ -102,7 +102,21 @@ main { flex: 1; }
 .robotics-gallery img { height: 330px; object-fit: cover; }
 .robotics-gallery figure:first-child img { object-position: center 44%; }
 .robotics-gallery figure:nth-child(2) img { object-position: center 46%; }
-.hope-gallery, .learn-evolve-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.learn-evolve-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#humanoid-table-tennis { min-width: 0; }
+.project-gallery.hope-gallery {
+  --rally-gap: clamp(8px, 1.6vw, 17px);
+  position: relative;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(45% - var(--rally-gap));
+  gap: var(--rally-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+.hope-gallery > figure { scroll-snap-align: start; }
+.hope-gallery .inline-video:not(:has(> iframe)) .inline-video-close { display: none; }
 .inline-video > :is(.media-link, iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 19px; }
 .hope-gallery figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .project-card.has-project-viewer figcaption { cursor: default; }
@@ -116,8 +130,7 @@ main { flex: 1; }
 #learn-evolve { scroll-margin-top: 35px; }
 @media (max-width: 620px) {
   .learn-evolve-gallery { grid-template-columns: 1fr; gap: 20px; }
-  .hope-gallery { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; overscroll-behavior-x: contain; }
-  .hope-gallery figure { scroll-snap-align: start; }
+  .hope-gallery .media-hint { left: 6px; bottom: 6px; gap: 3px; padding: 4px 6px; font-size: 9px; }
   .inline-video > :is(.media-link, iframe) { border-radius: 13px; }
 }
 .drone-gallery { grid-template-columns: 1fr 1fr; }
@@ -308,7 +321,7 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
   .drone-browse .touch-gesture { display: inline; }
 }
 .drone-video-track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-block: 3px; }
-.drone-video-track:focus-visible { outline: 2px solid #657968; outline-offset: 3px; }
+:is(.hope-gallery, .drone-video-track):focus-visible { outline: 2px solid #657968; outline-offset: 3px; }
 .drone-video-track > figure { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 9px; margin: 0; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .drone-video-track .media-link { overflow: hidden; background: #eef2ef; }
 .drone-video-track img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -322,10 +335,10 @@ footer { display: flex; justify-content: space-between; align-items: center; pad
 .drone-video-track .inline-video:has(> iframe) .inline-video-close { display: block; }
 #drone-projects > .has-project-viewer { display: none; }
 .drone-column:has(.drone-video-count:not([hidden])) .drone-video-track { scrollbar-width: none; }
-.drone-video-track.is-dragging { scroll-snap-type: none; }
+:is(.hope-gallery, .drone-video-track).is-dragging { scroll-snap-type: none; }
 @media (pointer: fine) {
-  .drone-video-track, .drone-video-track .media-link { cursor: grab; user-select: none; }
-  .drone-video-track.is-dragging, .drone-video-track.is-dragging * { cursor: grabbing; }
+  :is(.hope-gallery, .drone-video-track), :is(.hope-gallery, .drone-video-track) .media-link { cursor: grab; user-select: none; }
+  :is(.hope-gallery, .drone-video-track).is-dragging, :is(.hope-gallery, .drone-video-track).is-dragging * { cursor: grabbing; }
 }
 @media (max-width: 620px) {
   .drone-carousel-heading { margin-bottom: 12px; }

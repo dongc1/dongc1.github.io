@@ -25,6 +25,10 @@
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       closeInlineVideo();
+      const gallery = figure.closest('.hope-gallery');
+      if (gallery && (figure.offsetLeft < gallery.scrollLeft || figure.offsetLeft + figure.offsetWidth > gallery.scrollLeft + gallery.clientWidth)) {
+        gallery.scrollLeft = figure.offsetLeft;
+      }
       const frame = createYouTubePlayer(new URL(poster.href), figure.querySelector('.inline-video-title').textContent);
       poster.replaceWith(frame);
       playingInlineVideo = { frame, poster };
@@ -38,9 +42,7 @@
     const counter = track.closest('.drone-column').querySelector('.drone-video-count');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let index = 0;
-    let drag = null;
     let settleTimer;
-    let suppressClick = false;
 
     function selectSlide(next) {
       if (slides[index] !== slides[next] && slides[index].contains(document.activeElement)) {
@@ -80,14 +82,34 @@
     track.addEventListener('scroll', () => {
       clearTimeout(settleTimer);
       settleTimer = setTimeout(() => {
-        if (drag) return;
+        if (track.classList.contains('is-dragging')) return;
         const nearest = slides.reduce((best, slide, i) =>
           Math.abs(slide.offsetLeft - track.scrollLeft) < Math.abs(slides[best].offsetLeft - track.scrollLeft) ? i : best, 0);
         if (nearest !== index) selectSlide(nearest);
       }, 100);
     }, { passive: true });
 
-    // Capture only after horizontal movement so a click still plays the cover.
+    enableMouseDrag(track, (left, step) => showSlide(index + step));
+  });
+
+  document.querySelectorAll('.hope-gallery').forEach(track => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function scrollBySlide(left, step) {
+      const stride = track.children[1].offsetLeft - track.children[0].offsetLeft;
+      track.scrollTo({ left: left + step * stride, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    }
+    enableMouseDrag(track, scrollBySlide);
+    track.addEventListener('keydown', event => {
+      if (event.altKey || event.metaKey || event.ctrlKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      scrollBySlide(track.scrollLeft, event.key === 'ArrowRight' ? 1 : -1);
+    });
+  });
+
+  // Capture only after horizontal movement so a click still plays the cover.
+  function enableMouseDrag(track, onRelease) {
+    let drag = null;
+    let suppressClick = false;
     track.addEventListener('dragstart', event => event.preventDefault());
     track.addEventListener('pointerdown', event => {
       if (event.pointerType !== 'mouse' || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.target.closest('button')) return;
@@ -107,7 +129,7 @@
 
     function finishDrag(event) {
       if (drag?.id !== event.pointerId) return;
-      const { moved, x } = drag;
+      const { moved, x, left } = drag;
       drag = null;
       if (!moved) return;
       const delta = x - event.clientX;
@@ -115,7 +137,7 @@
       suppressClick = true;
       setTimeout(() => { suppressClick = false; }, 0);
       track.classList.remove('is-dragging');
-      showSlide(index + step);
+      onRelease(left, step);
     }
     track.addEventListener('pointerup', finishDrag);
     track.addEventListener('pointercancel', finishDrag);
@@ -125,7 +147,7 @@
       event.preventDefault();
       event.stopImmediatePropagation();
     }, true);
-  });
+  }
 
   document.querySelectorAll('.project-card').forEach(card => {
     const details = card.querySelector('.project-details');
@@ -316,7 +338,7 @@
       // Nested links retain their own action, and dragging to select text must
       // never open the project. The visible button is the keyboard equivalent.
       card.addEventListener('click', event => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.target.closest('a, button, summary, input, textarea, select, video, figcaption') || window.getSelection()?.toString().trim()) return;
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.target.closest('a, button, summary, input, textarea, select, video, figcaption, .hope-gallery') || window.getSelection()?.toString().trim()) return;
         openProject(card, button);
       });
     });
