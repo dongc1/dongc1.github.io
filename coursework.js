@@ -3,6 +3,7 @@
   const terms = Array.from(document.querySelectorAll('[data-course-status]'));
   const count = document.querySelector('#course-count');
   if (!filters || !count) return;
+  if (new Set(terms.map(term => term.dataset.courseStatus)).size < 2) return;
 
   filters.hidden = false;
   filters.addEventListener('click', event => {
