@@ -213,7 +213,80 @@
 .compression-row div strong { font-size: 28px; font-weight: 400; letter-spacing: -.025em; color: var(--ink); }
 .compression-bar { background: #cfd9db; border-radius: 1px; }
 .compression-bar.packed { background: var(--accent); }
-.compression-heading select { color: var(--ink); background: #fff; border: 1px solid var(--line); font-weight: 400; }
+.sample-picker {
+  position: relative;
+  margin-left: auto;
+  font-size: clamp(14px, 1.1vw, 16px);
+}
+.compression-heading select {
+  appearance: none;
+  display: block;
+  width: 12.5em;
+  min-height: 42px;
+  padding: 0 2.5em 0 1em;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: border-color .18s;
+}
+.sample-picker::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  right: 1.1em;
+  width: .42em;
+  height: .42em;
+  border: solid var(--accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-75%) rotate(45deg);
+}
+.sample-picker select:hover { border-color: var(--accent); }
+.sample-picker:has(select:open)::after { transform: translateY(-25%) rotate(225deg); }
+
+/* Keep native selection and keyboard navigation, including on touch devices. */
+@supports (appearance: base-select) {
+  .sample-picker select, .sample-picker select::picker(select) { appearance: base-select; }
+  .sample-picker select { display: flex; align-items: center; }
+  .sample-picker select::picker-icon { display: none; }
+  .sample-picker select::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--panel, #fff);
+    color: var(--ink);
+    box-shadow: 0 10px 30px rgb(8 16 24 / 18%);
+  }
+  .sample-picker option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font: inherit;
+    color: var(--quiet);
+    cursor: pointer;
+  }
+  .sample-picker option:checked { color: var(--ink); font-weight: 700; }
+  .sample-picker option:is(:hover, :focus-visible) {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--accent) 11%, transparent);
+  }
+  .sample-picker option:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+  .sample-picker option::checkmark {
+    content: "";
+    order: 1;
+    width: .32em;
+    height: .63em;
+    border: solid var(--accent);
+    border-width: 0 1.5px 1.5px 0;
+    transform: translate(-.25em, -.08em) rotate(45deg);
+  }
+}
 .compression-result strong { color: var(--accent); }
 .home-page .project-viewer::backdrop { background: rgb(109 120 127 / 25%); backdrop-filter: blur(12px); }
 .home-page .project-viewer { color: var(--ink); box-shadow: 0 22px 90px rgb(51 64 70 / 18%); }
@@ -266,12 +339,17 @@
 
 @media (max-width: 520px) {
   .project-info { flex-direction: column; gap: 2px; margin-bottom: 8px; }
+  .compression-heading { column-gap: 8px; }
+  .sample-picker select { width: 11.5em; min-height: 44px; padding-left: .8em; padding-right: 2.1em; }
+  .sample-picker::after { right: .9em; }
+  .sample-picker option { min-height: 44px; padding-inline: 7px; }
+  .compression-table :is(th, td) { padding-inline: 4px; }
+  .compression-table tbody th, .compression-table td:last-child { white-space: normal; text-wrap: balance; }
 }
 @media (max-width: 380px) {
   .project-index { gap: 4px; }
   .work-section .clip-options { gap: 7px; }
   .work-section .clip-options button { width: 32px; }
-  .compression-heading select { max-width: 54%; }
 }
 
 @media (max-height: 480px) {
