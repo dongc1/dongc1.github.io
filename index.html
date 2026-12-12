@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark light">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Jiayi Zhu — EECS at UC Berkeley. Interested in robotics, perception, and systems.">
   <title>Jiayi Zhu</title>
@@ -11,17 +11,19 @@
   <link rel="preload" href="/assets/nunito-bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/site.css?v=4dfdd939">
   <link rel="stylesheet" href="/projects.css?v=b5533074">
-  <link rel="stylesheet" id="dark-theme" blocking="render" href="/dark.css?v=66222d24" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" id="dark-theme" blocking="render" href="/dark.css?v=b3339d2b" media="all">
   <script>
     try {
       const theme = localStorage.getItem('theme');
-      if (theme === 'dark' || theme === 'light') document.getElementById('dark-theme').media = theme === 'dark' ? 'all' : 'not all';
+      const sheet = document.getElementById('dark-theme');
+      if (theme === 'light') sheet.media = 'not all';
+      if (theme === 'system') sheet.media = '(prefers-color-scheme: dark)';
     } catch {}
   </script>
   <script src="/projects.js?v=6d831043" defer></script>
   <script src="/site.js?v=98eacce3" defer></script>
 <link rel="canonical" href="https://dongc1.github.io/">
-<script src="/navigation.js?v=bcd30f72" defer></script>
+<script src="/navigation.js?v=a47873fb" defer></script>
 </head>
 <body class="home-page">
   <div class="site" id="home">

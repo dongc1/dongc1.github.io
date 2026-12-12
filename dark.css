@@ -1,4 +1,4 @@
-/* This sheet follows the system color scheme unless a visitor overrides it. */
+/* Dark is the default. The theme switch controls when this stylesheet applies. */
 :root {
   color-scheme: dark;
   --canvas: #14171b;

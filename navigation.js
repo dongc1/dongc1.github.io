@@ -3,30 +3,29 @@
   const system = matchMedia('(prefers-color-scheme: dark)');
   const menu = document.querySelector('.nav-explore');
   const toggle = document.createElement('button');
-  const reset = document.createElement('button');
+  const useSystem = document.createElement('button');
 
   function renderTheme() {
-    const manual = darkStyle.media !== system.media;
-    const dark = manual ? darkStyle.media === 'all' : system.matches;
+    const followsSystem = darkStyle.media === system.media;
+    const dark = followsSystem ? system.matches : darkStyle.media === 'all';
     toggle.setAttribute('aria-pressed', String(dark));
     toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-    reset.hidden = !manual;
+    useSystem.hidden = followsSystem;
   }
 
   function applyTheme(theme) {
-    darkStyle.media = theme === 'dark' ? 'all' : theme === 'light' ? 'not all' : system.media;
+    darkStyle.media = theme === 'system' ? system.media : theme === 'light' ? 'not all' : 'all';
     renderTheme();
   }
 
   function chooseTheme(theme) {
     applyTheme(theme);
     try {
-      if (theme) localStorage.setItem('theme', theme);
-      else localStorage.removeItem('theme');
+      localStorage.setItem('theme', theme);
     } catch { /* The switch still works when storage is blocked. */ }
   }
 
-  // The stylesheet follows the OS automatically until the visitor overrides it.
+  // Default to dark. Only follow OS changes if the visitor chose the system theme.
   system.addEventListener('change', renderTheme);
   window.addEventListener('storage', event => {
     if (event.key === 'theme' || event.key === null) applyTheme(event.newValue);
@@ -51,15 +50,15 @@
     </svg>`;
   toggle.addEventListener('click', () => chooseTheme(toggle.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark'));
 
-  reset.type = 'button';
-  reset.textContent = 'Use system theme';
-  reset.addEventListener('click', () => {
-    chooseTheme(null);
+  useSystem.type = 'button';
+  useSystem.textContent = 'Use system theme';
+  useSystem.addEventListener('click', () => {
+    chooseTheme('system');
     menu.open = false;
     menu.querySelector('summary').focus();
   });
   renderTheme();
-  menu.querySelector('.nav-popover').append(reset);
+  menu.querySelector('.nav-popover').append(useSystem);
   menu.parentElement.append(toggle);
 
   document.addEventListener('pointerdown', event => {
