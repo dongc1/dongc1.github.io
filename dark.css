@@ -1,0 +1,103 @@
+/* This sheet follows the system color scheme unless a visitor overrides it. */
+:root {
+  color-scheme: dark;
+  --canvas: #14171b;
+  --panel: #1e2228;
+  --inset: #282d34;
+  --hover: #343b43;
+  --text: #eeefed;
+  --copy: #c0c6cb;
+  --muted: #a1abb4;
+  --link: #b2cdd6;
+  --rule: rgb(190 208 219 / 17%);
+  background: var(--canvas);
+}
+body { color: var(--text); }
+::selection { color: #f5f7f8; background: #425c6a; }
+:is(a, button, summary, select, .clip-track):focus-visible { outline-color: var(--link); }
+.home-page {
+  --paper: var(--canvas);
+  --studio-base: var(--canvas);
+  --studio-center: #1e2227;
+  --studio-cool: #1e2b37;
+  --studio-warm: #2e2725;
+  --ink: var(--text);
+  --quiet: var(--copy);
+  --accent: var(--link);
+  --line: var(--rule);
+}
+
+/* Masthead and portrait */
+.site-header.float-nav {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--canvas) 98%, transparent),
+    color-mix(in srgb, var(--canvas) 93%, transparent) 65%, transparent);
+}
+.nav-pill, .theme-toggle, .affiliation { color: var(--copy); }
+.nav-primary .out-arrow, .introduction { color: #afb6be; }
+.nav-pill:hover, .nav-explore[open] summary, .nav-pill[aria-current], .theme-toggle:hover { color: var(--text); }
+.nav-popover {
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--rule), 0 12px 36px #0004;
+}
+.nav-popover :is(a, button):is(:hover, :focus-visible) { background: var(--hover); }
+.portrait {
+  border-color: #292e34;
+  box-shadow: 0 0 0 1px #ffffff20, 0 8px 32px #0004;
+}
+.portrait-frame:hover .portrait { box-shadow: 0 0 0 1px #ffffff45, 0 14px 40px #0006; }
+.portrait-ripples > span { border-color: #96b8c8; }
+.social-link { color: #dce0df; }
+.social-link:hover { color: var(--link); }
+footer, .home-page footer { color: var(--muted); }
+
+/* Let the last pool of color fade gently into the footer. */
+#work::before { mask-image: linear-gradient(black calc(100% - 220px), transparent); }
+
+/* Keep the demos and thumbnails in their original colors. */
+.project-index button, .project-index button span:first-child, .media-credit { color: var(--muted); }
+.work-section .clip-track { box-shadow: 0 10px 38px #0004, 0 0 0 1px #ffffff12; }
+.clip-poster, .clip-track iframe { background: var(--inset); }
+.work-section .clip-poster::before { background: rgb(19 24 30 / 75%); border-color: #ffffff70; }
+.work-section .clip-poster:hover::before { background: rgb(19 24 30 / 92%); }
+.work-section .clip-poster::after { background: var(--text); }
+.clip-close, .clip-notes a, .clip-title { color: var(--text); }
+.clip-count, .project-topics { color: var(--muted); }
+.compression-preview { background: rgb(36 42 49 / 84%); box-shadow: inset 0 0 0 1px var(--rule); }
+.compression-heading select { background: var(--panel); }
+.compression-bar { background: #56636e; }
+.compression-table thead th, .project-viewer-sections .measurement-note { color: var(--muted); }
+.compression-table tbody th, .source-link { color: var(--text); }
+.compression-table td, .details-body p { color: var(--copy); }
+
+/* Project viewer */
+.home-page .project-viewer::backdrop { background: rgb(7 10 14 / 63%); }
+.home-page .project-viewer { box-shadow: 0 22px 90px #0007, 0 0 0 1px var(--rule); }
+.project-viewer, .project-viewer-header, .workflow-map span { background: var(--panel); }
+.home-page .project-viewer :is(p, .project-viewer-meta, #project-viewer-intro, .project-topic-tabs button) { color: var(--copy); }
+.home-page .project-viewer .project-topic-tabs button[aria-selected="true"] { border-color: var(--link); }
+.home-page .project-viewer .clip-options button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--link);
+}
+.details-body, .project-viewer-sections, .project-viewer-footer, .project-topic-tabs,
+.policy-facts, .case-disclosure, .training-record, .compression-table :is(th, td) { border-color: var(--rule); }
+.icon-button, .system-flow, .signal-flow, .workflow-map { background: var(--inset); }
+.icon-button:hover { background: var(--hover); }
+.system-flow li > span, .system-flow small, .policy-facts dt, .signal-flow b, .workflow-map b { color: var(--muted); }
+.system-flow strong, .policy-facts dd, .case-steps strong,
+:is(.case-disclosure, .workflow-branch, .training-record) > summary { color: var(--text); }
+.case-steps li, .signal-flow, .workflow-map { color: var(--copy); }
+.detail-reference, .experience-more { color: var(--link); }
+.detail-reference, .experience-more a { text-decoration-color: #69858f; }
+.detail-reference:hover, .experience-more a:hover { color: var(--text); text-decoration-color: currentColor; }
+
+/* About and Coursework */
+.about-copy p, .experience-copy > p:last-child, .coursework-intro > p:last-child,
+.course-filters button, .course-list h3 { color: var(--copy); }
+.about-copy .about-lead { color: #d5dadd; }
+.about-lead strong, .experience-copy h3 { color: var(--text); }
+.experience-date, .experience-copy .experience-role, .course-count { color: var(--muted); }
+.experience-list > li, .course-term:not([hidden]) ~ .course-term:not([hidden]), .course-list li + li { border-color: var(--rule); }
+.coursework-school, .course-code, .coursework-back, .term-status { color: var(--link); }
+.course-filters button[aria-pressed="true"] { color: var(--text); border-color: var(--link); }
+.course-terms { background: var(--panel); }
+.course-note { background: var(--inset); color: var(--copy); }

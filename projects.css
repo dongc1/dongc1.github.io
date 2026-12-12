@@ -28,9 +28,9 @@
   pointer-events: none;
   background:
     linear-gradient(to bottom, var(--paper), transparent 22%, transparent 72%, var(--paper)),
-    radial-gradient(ellipse 48% 64% at 49% 50%, #fff 10%, transparent 100%),
-    radial-gradient(ellipse 68% 68% at 4% 38%, #e0e7eb, transparent 86%),
-    radial-gradient(ellipse 65% 62% at 100% 40%, #eae4df, transparent 90%);
+    radial-gradient(ellipse 48% 64% at 49% 50%, var(--studio-center) 10%, transparent 100%),
+    radial-gradient(ellipse 68% 68% at 4% 38%, var(--studio-cool), transparent 86%),
+    radial-gradient(ellipse 65% 62% at 100% 40%, var(--studio-warm), transparent 90%);
   background-size: 100% min(960px, 100svh - 69px);
 }
 .work-section {
@@ -229,7 +229,7 @@
     inset: -58px calc(50% - 50vw) 0;
     z-index: -1;
     pointer-events: none;
-    background: rgb(243 244 246 / 96%);
+    background: color-mix(in srgb, var(--paper) 96%, transparent);
     backdrop-filter: blur(12px);
     mask-image: linear-gradient(transparent, black 24px, black calc(100% - 12px), transparent);
   }

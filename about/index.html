@@ -1,6 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="About Jiayi Zhu, studying EECS at UC Berkeley."><title>About — Jiayi Zhu</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><link rel="canonical" href="https://dongc1.github.io/about/">
-<script src="/navigation.js" defer></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="About Jiayi Zhu, studying EECS at UC Berkeley."><title>About — Jiayi Zhu</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css?v=4dfdd939">
+  <link rel="stylesheet" id="dark-theme" blocking="render" href="/dark.css?v=66222d24" media="(prefers-color-scheme: dark)">
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark' || theme === 'light') document.getElementById('dark-theme').media = theme === 'dark' ? 'all' : 'not all';
+    } catch {}
+  </script><link rel="canonical" href="https://dongc1.github.io/about/">
+<script src="/navigation.js?v=bcd30f72" defer></script>
 </head>
 <body class="about-page"><div class="site"><header class="site-header float-nav">
       <a class="wordmark" href="/#home" aria-label="Jiayi Zhu home">Jiayi.</a>
