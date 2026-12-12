@@ -1,0 +1,284 @@
+/* Continue the portrait's cool and warm side lighting through the projects. */
+.home-page {
+  --paper: #f3f4f6;
+  --ink: #282e2e;
+  --quiet: #555f60;
+  --line: rgb(64 76 78 / 17%);
+  --accent: #465f64;
+  --spread: min(1190px, 100vw - 2 * var(--edge));
+}
+.home-page :is(.work-section, .project-viewer, footer) { font-family: inherit; }
+.home-page footer { color: #667073; }
+.home-page .home-panel { padding-bottom: 66px; }
+#work {
+  --project-width: min(1060px, 73vw, 100vw - 276px, max(63vw, 108svh));
+  --film-height: calc(var(--project-width) * 9 / 16);
+  --title-size: clamp(28px, 2.5vw, 36px);
+  --title-gap: clamp(14px, 2svh, 22px);
+  --offset: clamp(84px, 10svh, 116px);
+  position: relative;
+  scroll-margin-top: 69px;
+  padding-block: calc(var(--offset) - 69px) 56px;
+}
+#work::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--paper), transparent 22%, transparent 72%, var(--paper)),
+    radial-gradient(ellipse 48% 64% at 49% 50%, #fff 10%, transparent 100%),
+    radial-gradient(ellipse 68% 68% at 4% 38%, #e0e7eb, transparent 86%),
+    radial-gradient(ellipse 65% 62% at 100% 40%, #eae4df, transparent 90%);
+  background-size: 100% min(960px, 100svh - 69px);
+}
+.work-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  align-content: start;
+}
+.drone-pair { display: contents; }
+/* The index introduces the projects visually. Keep the heading for screen readers. */
+.has-index .work-heading h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 861px) {
+  /* Soften passing video frames behind the fixed navigation. */
+  .home-page .site-header.float-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    backdrop-filter: blur(10px);
+    mask-image: linear-gradient(black 65%, transparent);
+  }
+}
+.project-index button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 0;
+  min-height: 40px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(14px, 1.11vw, 15px);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -.012em;
+  color: #60696c;
+  transition: font-size .24s ease-out, color .24s ease-out;
+}
+.project-index button span:first-child { font-size: 11px; font-variant-numeric: tabular-nums; color: #677174; }
+.project-index button[aria-pressed="true"], .project-index button:hover { color: var(--ink); }
+.project-index button[aria-pressed="true"] span:first-child { color: var(--accent); }
+.project-index button::after {
+  position: absolute; content: ""; width: 100%; height: 1px; background: var(--accent);
+  bottom: -1px; left: 0; transform: scaleX(0); transform-origin: left;
+  transition: transform .32s ease-out;
+}
+.project-index button[aria-pressed="true"]::after { transform: scaleX(1); }
+/* On a desktop the index shares the row without taking space from the project. */
+@media (min-width: 861px) and (hover: hover) and (pointer: fine) {
+  .has-index .work-heading, .project-stream { grid-area: 1 / 1; }
+  .has-index .work-heading {
+    /* Keep the collapsed index centered beside the demo below its heading. */
+    --title-space: min(1.2 * var(--title-size) + var(--title-gap), max(0px, 100svh - var(--offset) - 250px));
+    display: flex;
+    align-items: center;
+    margin-left: calc(50% - 50vw);
+    padding-top: var(--title-space);
+    width: 0;
+    height: min(var(--film-height) + var(--title-space), 100svh - var(--offset) - 14px);
+    pointer-events: none;
+  }
+  .project-index {
+    --inset: clamp(14px, 1.6vw, 28px);
+    --gutter: calc((100vw - var(--project-width)) / 2);
+    --label-start: clamp(26px, var(--gutter) - 112px, var(--inset) + 24px);
+    --open-width: min(276px, var(--gutter) - 12px);
+    --zoom: 1.28;
+    display: grid;
+    grid-auto-rows: 1fr;
+    flex: none;
+    width: calc(var(--inset) + 61px);
+    height: clamp(240px, 46%, 285px);
+    pointer-events: auto;
+  }
+  .project-index button {
+    padding-left: calc(var(--inset) + 36px);
+    border: 0;
+    font-size: clamp(12.5px, 1vw, 14px);
+  }
+  .project-index button::after { display: none; }
+  .project-index button::before {
+    content: "";
+    position: absolute;
+    left: var(--inset);
+    width: 14px;
+    height: 1px;
+    background: currentColor;
+    opacity: .5;
+    transition: width .2s ease-out, opacity .16s;
+  }
+  .project-index button[aria-pressed="true"]::before { width: 28px; opacity: 1; }
+  .project-index button span:first-child { font-size: 16px; opacity: 0; }
+  .project-index button[aria-pressed="true"] span:first-child { opacity: 1; }
+
+  /* Reserve space for the enlarged name so its line breaks stay fixed. */
+  .project-index .index-title {
+    position: absolute;
+    left: var(--label-start);
+    width: max-content;
+    max-width: calc((var(--open-width) - var(--label-start)) / var(--zoom));
+    line-height: 1.14;
+    text-wrap: balance;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: left center;
+    transition: transform .2s ease-out;
+  }
+  .project-index:not(.is-dismissed):is(:hover, :has(:focus-visible)) {
+    width: var(--open-width);
+    & button span:first-child { opacity: 0; }
+    & button::before { left: max(7px, var(--label-start) - 24px); width: 10px; }
+    & .index-title { opacity: 1; transition: opacity .14s ease-out, transform .2s ease-out; }
+    & button:hover, &:not(:hover) button:focus-visible {
+      color: var(--ink);
+      &::before { width: min(17px, var(--label-start) - 13px); opacity: 1; }
+      & .index-title { transform: scale(var(--zoom)); }
+    }
+  }
+  .work-section .project-index:not(.is-dismissed) button:focus-visible {
+    outline: none;
+    & .index-title { outline: 2px solid var(--accent); outline-offset: 4px; }
+  }
+}
+/* Keep every project in the reading order. */
+.has-index .work-heading {
+  position: sticky;
+  top: var(--offset);
+  z-index: 2;
+}
+.project-stream {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: var(--project-width);
+  justify-self: center;
+  gap: clamp(78px, 7vw, 116px);
+  min-width: 0;
+}
+.project-stream .project { scroll-margin-top: var(--offset); }
+.project-stream > .project:last-child { min-height: calc(100svh - var(--offset) - 120px); }
+.work-section :is(a, button, select, .clip-track):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.work-section .reel { --clip-radius: 10px; }
+.work-section .clip-track { box-shadow: 0 10px 38px rgb(57 69 75 / 10%), 0 1px 3px rgb(57 69 75 / 7%); }
+.work-section .clip-poster::before { width: 62px; height: 62px; background: rgb(255 255 255 / 85%); border: 1px solid rgb(255 255 255 / 64%); backdrop-filter: blur(12px); }
+.work-section .clip-poster:hover::before { background: #fff; }
+.work-section .clip-poster::after { width: 17px; height: 20px; background: var(--ink); }
+.work-section .clip-options { gap: 12px; }
+.work-section .clip-options button { width: clamp(55px, 5vw, 78px); border-radius: 4px; aspect-ratio: 16/9; }
+.work-section .clip-options button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--accent); }
+.work-section .clip-options img { opacity: .72; }
+.work-section .clip-options :is([aria-pressed="true"], :hover) img { opacity: 1; }
+.work-section .reel-tools { margin-top: clamp(11px, 1.6svh, 17px); }
+.work-section .clip-count { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--quiet); }
+.work-section .clip-title, .work-section .clip-close { font-size: 14px; font-weight: 400; color: var(--ink); }
+.work-section .clip-title { border-left: 1px solid var(--line); padding-left: 14px; }
+.project-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: var(--title-gap);
+}
+/* The detail viewer retains each technical category. */
+.project-kicker { display: none; }
+.project-info h3 { font-size: var(--title-size); line-height: 1.2; letter-spacing: -.028em; font-weight: 400; }
+.project-description { margin-top: clamp(14px, 1.8svh, 20px); max-width: 75ch; font-size: clamp(17px, 1.32vw, 19px); line-height: 1.65; text-wrap: balance; }
+.media-credit { margin-top: 16px; font-size: 12px; color: #657073; }
+.project-links { flex: none; color: var(--accent); }
+.project-links a { min-height: 25px; font-weight: 400; }
+.compression-preview { min-height: var(--film-height); padding: 5%; display: grid; align-content: center; gap: 18px; background: rgb(255 255 255 / 72%); border-radius: 10px; color: var(--quiet); }
+.compression-row div strong { font-size: 28px; font-weight: 400; letter-spacing: -.025em; color: var(--ink); }
+.compression-bar { background: #cfd9db; border-radius: 1px; }
+.compression-bar.packed { background: var(--accent); }
+.compression-heading select { color: var(--ink); background: #fff; border: 1px solid var(--line); font-weight: 400; }
+.compression-result strong { color: var(--accent); }
+.home-page .project-viewer::backdrop { background: rgb(109 120 127 / 25%); backdrop-filter: blur(12px); }
+.home-page .project-viewer { color: var(--ink); box-shadow: 0 22px 90px rgb(51 64 70 / 18%); }
+.home-page .project-viewer .project-topic-tabs button[aria-selected="true"] { color: var(--accent); }
+.home-page .project-viewer .clip-options button[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--accent); }
+.project-index .compact-label { display: none; }
+@media (max-width: 860px), (hover: none), (pointer: coarse) {
+  #work { --offset: 134px; --project-width: var(--spread); padding-top: 26px; }
+  .has-index .work-heading { top: 58px; padding-bottom: 23px; }
+  .has-index .work-heading::before {
+    content: "";
+    position: absolute;
+    inset: -58px calc(50% - 50vw) 0;
+    z-index: -1;
+    pointer-events: none;
+    background: rgb(243 244 246 / 96%);
+    backdrop-filter: blur(12px);
+    mask-image: linear-gradient(transparent, black 24px, black calc(100% - 12px), transparent);
+  }
+  .project-index { display: flex; gap: 8px; justify-content: space-between; }
+  .project-index button { width: auto; flex: none; white-space: nowrap; gap: 8px; padding: 16px 0; font-size: 15px; }
+  .project-index button span { display: none; }
+  .project-index button .compact-label { display: block; font-size: clamp(12px, 3.35vw, 15px); }
+  .project-index button::after { bottom: -1px; }
+  .project-index button:focus-visible { outline-offset: -3px; }
+}
+@media (min-width: 861px) {
+  .compression-preview { font-size: clamp(15px, 1.25vw, 18px); }
+  .compression-row div strong { font-size: var(--title-size); }
+  .compression-result { font-size: clamp(14px, 1.1vw, 16px); }
+  .compression-bar { height: 14px; }
+}
+@media (max-width: 860px) {
+  .home-page .home-panel { padding-bottom: 50px; }
+  .project-stream { gap: 64px; }
+  .project-info { margin-bottom: 12px; }
+  .project-info h3 { font-size: clamp(22px, 6.6vw, 26px); }
+  .project-links a { min-height: 38px; }
+  .project-description { font-size: 15px; text-wrap: pretty; }
+  .work-section .clip-label { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .work-section .clip-title { border: 0; padding: 0; font-size: 13px; }
+  .work-section .reel-tools { margin-top: 10px; }
+  .work-section .clip-options { gap: 9px; }
+  .work-section .clip-options button { width: clamp(32px, 10vw, 55px); aspect-ratio: 1.35; }
+  .compression-preview { gap: 0; padding: 6%; }
+  .compression-row div strong { font-size: 20px; }
+  .work-section .clip-poster::before { width: 46px; height: 46px; }
+  .work-section .clip-poster::after { width: 13px; height: 16px; }
+}
+
+@media (max-width: 520px) {
+  .project-info { flex-direction: column; gap: 2px; margin-bottom: 8px; }
+}
+@media (max-width: 380px) {
+  .project-index { gap: 4px; }
+  .work-section .clip-options { gap: 7px; }
+  .work-section .clip-options button { width: 32px; }
+  .compression-heading select { max-width: 54%; }
+}
+
+@media (max-height: 480px) {
+  #work { --offset: 82px; }
+}
+@media (max-height: 480px) and (max-width: 860px), (max-height: 480px) and (hover: none) {
+  #work { --offset: 110px; padding-top: 8px; }
+  .has-index .work-heading { padding-bottom: 9px; }
+  .project-index button { padding-block: 10px; }
+}
