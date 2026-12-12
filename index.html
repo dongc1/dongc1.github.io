@@ -61,7 +61,7 @@
           <article class="project" data-number="01" id="humanoid-table-tennis" aria-labelledby="paddle-title">
             <header class="project-info">
               <div class="project-kicker">
-                <span>HOPE · Whole-body control</span>
+                <span>HOPE · SuperMimic 1.0 · Agibot A3</span>
               </div>
               <h3 id="paddle-title"><a href="#hope-details" data-project-open>Humanoid table tennis</a></h3>
               <div class="project-links">
@@ -95,25 +95,73 @@
             <p class="media-credit">HOPE · <a href="https://github.com/hitchopen/HOPE" target="_blank" rel="noopener">Hitch Interactive × UC Berkeley ROAR</a></p>
             <details class="project-details">
               <summary>More about Humanoid table tennis</summary>
-              <span class="project-topics"><span>ROS 2</span><span>Isaac Lab / PPO</span><span>MuJoCo</span></span>
+              <span class="project-topics"><span>ROS 2</span><span>MuJoCo Warp</span><span>PyTorch</span><span>ONNX</span></span>
               <div class="details-body hope-details" id="hope-details">
                 <div data-topic="Overview" class="system-overview">
-                  <h3>A complete perception-to-action loop</h3>
-                  <ol class="system-flow" aria-label="HOPE system pipeline">
-                    <li><span>01</span><strong>Observe</strong><small>Track the ball</small></li>
-                    <li><span>02</span><strong>Plan</strong><small>Choose the strike</small></li>
-                    <li><span>03</span><strong>Act</strong><small>Move the whole body</small></li>
-                    <li><span>04</span><strong>Recover</strong><small>Prepare for the next ball</small></li>
+                  <h3>One policy for four strokes</h3>
+                  <ol class="system-flow" aria-label="How the A3 returns a ball">
+                    <li><span>01</span><strong>Track</strong><small>Predict the bounce</small></li>
+                    <li><span>02</span><strong>Plan</strong><small>Set the racket target</small></li>
+                    <li><span>03</span><strong>Return</strong><small>Stand or step</small></li>
+                    <li><span>04</span><strong>Recover</strong><small>Regain the ready pose</small></li>
                   </ol>
-                  <p>The planner decides where and when the racket should meet the ball. A learned controller turns that compact goal into coordinated joint motion. This division connects explicit ball physics with a policy that handles the robot’s body.</p>
+                  <p>I released SuperMimic 1.0 for HOPE’s Agibot A3. Its FT48 policy handles forehands and backhands from a standing position or with a lateral step. To reach a wide ball, the A3 shifts its weight and turns its torso as it swings, then recovers for the next shot.</p>
                 </div>
-                <div data-topic="Challenge"><h3>The challenge: timing, contact, and balance</h3><p>A useful return needs the right contact position, racket velocity, and strike time. The robot must also stay upright and finish in a state from which it can strike again. HOPE brings these pieces together in an open-source stack for the Agibot A3, with a unified forehand/backhand policy and a shared path from training to deployment.</p></div>
-                <div data-topic="Planning"><h3>Tracking the ball and planning a return</h3><p>OptiTrack/NatNet or Chingmu/VRPN supplies motion-capture measurements through ROS 2. A C++ planner estimates the incoming flight and predicts gravity, aerodynamic drag, and table bounces. The no-spin physics model uses parameters fitted from real venue measurements.</p><p>At a virtual hitting plane, the planner chooses forehand or backhand, solves for a return toward the opponent’s half, and produces racket position, velocity, face normal, and timing. One frozen flight packet is used for each solve; the runtime holds the accepted command once the swing engages, keeping the target stable through the strike.</p><a class="detail-reference" href="https://github.com/dongc1/HOPE/blob/c2a627f26c957a079b5cc2586ab6cf49aae4a221/docs/PLANNER_INTERFACE.md" target="_blank" rel="noopener">Planner architecture <span aria-hidden="true">↗</span></a></div>
-                <div data-topic="Policy"><h3>One policy for both sides</h3><p>A single feed-forward policy runs at 50 Hz for both forehand and backhand. It observes joint state, body motion and orientation, the offset to its recovery station, and the racket’s target position, velocity, and time-to-strike. Ball trajectories and stroke selection are handled outside the actor.</p><dl class="policy-facts"><div><dt>Observation</dt><dd>110 dimensions</dd></div><div><dt>Action</dt><dd>31 joint residuals</dd></div><div><dt>Control</dt><dd>50 Hz</dd></div></dl><p>The outputs become joint-position targets under the A3’s joint limits; the runtime keeps the two head joints at their nominal pose. The policy’s station feedback supports in-place recovery between strokes.</p></div>
-                <div data-topic="Training"><h3>Learning a continuous rally</h3><p>Training uses PPO in Isaac Lab with a forehand/backhand reference-motion pair. A privileged critic can use reference motion and true simulated racket state during training, while the deployed actor uses only its own observation contract.</p><p>Robot state carries across successive swings instead of resetting after every shot. Training therefore includes forehand-to-backhand transitions, balance, and recovery as part of a continuous sequence. Racket goals include samples fitted to the real venue; mass variation and external pushes add physical variation. Control runs at 50 Hz over 200 Hz simulated physics.</p><a class="detail-reference" href="https://github.com/dongc1/HOPE/blob/c2a627f26c957a079b5cc2586ab6cf49aae4a221/docs/TRAIN_POLICY.md" target="_blank" rel="noopener">Training design <span aria-hidden="true">↗</span></a></div>
-                <div data-topic="Deployment"><h3>Keeping simulation and deployment aligned</h3><p>The trained actor is exported to ONNX with metadata for observation layout, joint order, default pose, action scaling, and joint limits. These shared contracts let the runtime detect incompatible exports rather than silently interpret an action incorrectly.</p><p>Evaluation progresses from Isaac Lab to MuJoCo, then to a closed loop with the actual C++ planner and the message format used by the A3 runtime. Physical racket, table, and net contacts are evaluated in MuJoCo before hardware use. The deployment stack includes a native C++ controller and ROS 2 integration.</p></div>
-                <div data-topic="Serving"><h3>A complementary model-based serve</h3><p>The repository also includes a separate serving workflow. It searches for an outgoing ball trajectory, derives the racket’s impact velocity and orientation, then uses damped-least-squares inverse kinematics to convert a Cartesian racket path into arm motion.</p><p>The serving application’s high-level A3 runtime commands the arms while the vendor controller retains the waist, neck, and legs. It is distinct from the learned whole-body return policy.</p><a class="detail-reference" href="https://github.com/dongc1/HOPE/blob/c2a627f26c957a079b5cc2586ab6cf49aae4a221/apps/a3_mujoco_serve/README.md" target="_blank" rel="noopener">Serving workflow <span aria-hidden="true">↗</span></a></div>
-                <div data-topic="Evaluation"><h3>Current evidence and open questions</h3><p>The published October 13, 2026, 30-ball MuJoCo run of model_14600 recorded 30 racket contacts and 30 measured legal landings, with no falls during the continuous motion interval. It included 10 forehand and 20 backhand shots.</p><p><strong>The full validation gate did not pass.</strong> Station and support-foot behavior, recovery, final heading, event identity and timing, and forehand coverage still failed checks. These are simulator results for a specific run, not a hardware success rate or a completed qualification.</p><p>The current system is station-anchored, with in-place recovery. Free locomotion, spin-aware shot planning, opponent adaptation, and shot strategy remain outside the current scope.</p><a class="detail-reference" href="https://github.com/dongc1/HOPE/blob/c2a627f26c957a079b5cc2586ab6cf49aae4a221/docs/gates/model14600_gate3_30balls_20261013.md" target="_blank" rel="noopener">Read the experiment report <span aria-hidden="true">↗</span></a></div>
+                <div data-topic="Challenge">
+                  <h3>How long can the A3 watch the ball?</h3>
+                  <p>Waiting for another measurement can improve the estimate of where the ball will bounce. It also leaves less time to take a step. As new observations arrive, the tracker revises the predicted contact time and works backward to decide when to send the flight data to the planner.</p>
+                  <p>The FT48 configuration targets a handoff 405&nbsp;ms before contact. It budgets 350&nbsp;ms for motion, 30&nbsp;ms for communication, 5&nbsp;ms for planning and one 20&nbsp;ms control cycle. A late detection can leave the robot with less time.</p>
+                  <a class="detail-reference" href="https://github.com/hitchopen/HOPE/blob/3f1163f7b5db27be8afbfe0a97a685d8c61d5a9d/hope_ws/src/hope_planner_cpp/src/adaptive_flight_commit.cpp#L132-L184" target="_blank" rel="noopener">How the tracker sets the deadline <span aria-hidden="true">↗</span></a>
+                </div>
+                <div data-topic="Planning">
+                  <h3>From a bounce to a landing target</h3>
+                  <p>The C++ planner fits the ball’s flight to time-stamped motion capture samples from ROS 2. A bounce starts a new flight segment. The planner predicts where and when the ball will cross the near edge of the table, then chooses a forehand or backhand relative to the A3’s starting position.</p>
+                  <p>The solver works backward from a landing point on the far side to find a racket velocity and face angle that clear the net. On the robot, the FT48 planner can use measured ball rotation to refine the return while keeping the contact point and time fixed.</p>
+                  <a class="detail-reference" href="https://github.com/hitchopen/HOPE/blob/3f1163f7b5db27be8afbfe0a97a685d8c61d5a9d/research/return_planner/20261130-spin/README.md" target="_blank" rel="noopener">How the planner accounts for spin <span aria-hidden="true">↗</span></a>
+                </div>
+                <div data-topic="Policy">
+                  <h3>What the controller sees</h3>
+                  <p>Every 20&nbsp;ms, the policy reads the last ten frames. Each frame includes joint positions and velocities, body orientation and angular velocity, the previous action, and the robot’s displacement from its ready position.</p>
+                  <dl class="policy-facts">
+                    <div><dt>Input history</dt><dd>10 × 110 values</dd></div>
+                    <div><dt>Action vector</dt><dd>31 values</dd></div>
+                    <div><dt>Control rate</dt><dd>50 Hz</dd></div>
+                  </dl>
+                  <p>The planner supplies the desired racket position, velocity and time to contact. The controller uses that target and the motion history to coordinate the swing. The runtime converts the output into joint position targets and holds both head joints at their default angles.</p>
+                  <a class="detail-reference" href="https://github.com/hitchopen/HOPE/blob/3f1163f7b5db27be8afbfe0a97a685d8c61d5a9d/a3_deploy/a3_deploy_example/models/foxglove_policies/model137000/ft48_137000/policy/params/deploy.yaml#L478-L497" target="_blank" rel="noopener">FT48 inputs and joint mapping <span aria-hidden="true">↗</span></a>
+                </div>
+                <div data-topic="Training">
+                  <h3>Learning how a swing affects balance</h3>
+                  <p>The FT48 training run used MuJoCo Warp to simulate 4,096 copies of the A3 in parallel. From the resulting motions, a PyTorch model learned to predict how the robot’s body and joints would move in response to a command.</p>
+                  <p>For each policy update, the trainer holds this model fixed and backpropagates through 32 predicted steps, or 0.64 seconds of motion. It rewards matching a reference stroke, meeting the ball with the intended racket motion and sending it toward the planned landing point.</p>
+                  <p>Successive strokes share the same robot state. A swing that leaves the A3 leaning too far can make the next return harder, so recovery matters during training.</p>
+                  <a class="detail-reference" href="https://github.com/hitchopen/HOPE/blob/3f1163f7b5db27be8afbfe0a97a685d8c61d5a9d/hope_training/supermimic_hope/supermimic_hope/core/learners.py#L213-L294" target="_blank" rel="noopener">Policy update in PyTorch <span aria-hidden="true">↗</span></a>
+                </div>
+                <div data-topic="Deployment">
+                  <h3>Taking the policy from simulation to the A3</h3>
+                  <p>The release tools export a moving average of the policy weights to ONNX. They run the PyTorch and ONNX versions on the same inputs and compare all 31 outputs before the policy goes to the C++ runtime.</p>
+                  <p>The FT48 bundle pairs the network with its joint mapping, control gains and planner settings. The robot starts 58&nbsp;cm behind the table edge. The planner measures each shot relative to that starting position, so stepping sideways during a rally keeps the forehand and backhand regions fixed.</p>
+                  <a class="detail-reference" href="https://github.com/hitchopen/HOPE/blob/3f1163f7b5db27be8afbfe0a97a685d8c61d5a9d/hope_training/supermimic_hope/tools/check_gate3_bundle.py" target="_blank" rel="noopener">How the export is verified <span aria-hidden="true">↗</span></a>
+                </div>
+                <div data-topic="Serving">
+                  <h3>Planning a serve from two bounces</h3>
+                  <p>The released FT48 and FT89 policies handle returns. HOPE uses a separate model-based application for serving. It searches for a ball trajectory that bounces on the server’s side, clears the net and lands on the opponent’s side.</p>
+                  <p>The solver works backward from that trajectory to find the racket speed and face angle at impact. Damped least-squares inverse kinematics converts the racket path into right-arm motion. A MuJoCo replay checks contact and both bounces before the motion is exported.</p>
+                  <a class="detail-reference" href="https://github.com/hitchopen/HOPE/blob/3f1163f7b5db27be8afbfe0a97a685d8c61d5a9d/apps/a3_mujoco_serve/a3_serve/pipeline.py#L80-L228" target="_blank" rel="noopener">Serve generation and replay <span aria-hidden="true">↗</span></a>
+                </div>
+                <div data-topic="Evaluation">
+                  <h3>Legal returns in simulation</h3>
+                  <p>The December 1, 2026 tests used SuperMimic 1.0, FT48 checkpoint 137000. The counts below show legal returns out of all balls served. All three runs recorded zero falls.</p>
+                  <dl class="policy-facts">
+                    <div><dt>Gate3 · Standard</dt><dd>100 / 100</dd></div>
+                    <div><dt>Gate3 · Steps</dt><dd>96 / 100</dd></div>
+                    <div><dt>Supergate · Main</dt><dd>980 / 1,200</dd></div>
+                  </dl>
+                  <p>Gate3 runs the deployment planner and controller against simulated balls. In the steps test, the A3 made contact 98 times. It lifted a foot more than 2&nbsp;cm on 57 of 61 wide balls and on none of the 39 balls within standing reach.</p>
+                  <p>Supergate uses a separate planner for offline testing. The legal return rate was 81.7% overall and 67.7% on the 378 balls that gave the policy less than 300&nbsp;ms to react.</p>
+                  <p>FT48 has yet to pass full Gate3 certification. The steps test recorded joint limit violations, and the simulator caps motor torque. Measuring the return rate on hardware requires separate trials.</p>
+                  <a class="detail-reference" href="https://github.com/hitchopen/HOPE/blob/3f1163f7b5db27be8afbfe0a97a685d8c61d5a9d/hope_training/supermimic_hope/docs/SUPERMIMIC_V1.0_EN.md#54-reference-results" target="_blank" rel="noopener">Test conditions, results and limitations <span aria-hidden="true">↗</span></a>
+                </div>
                 <a class="source-link" href="https://github.com/hitchopen/HOPE" target="_blank" rel="noopener">Explore the repository <span aria-hidden="true">↗</span></a>
               </div>
             </details>
